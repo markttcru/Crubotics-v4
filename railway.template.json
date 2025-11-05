@@ -1,0 +1,45 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "name": "Crubotics AI Agri \u2013 Gov Edition",
+  "plugins": [
+    {
+      "name": "PostgreSQL"
+    }
+  ],
+  "services": [
+    {
+      "name": "api",
+      "source": {
+        "type": "path",
+        "path": "."
+      },
+      "dockerfilePath": "deployment/Dockerfile.backend",
+      "env": {
+        "JWT_SECRET": {
+          "type": "generated",
+          "regex": "[A-Za-z0-9]{32}"
+        },
+        "DATABASE_URL": {
+          "type": "reference",
+          "name": "PostgreSQL",
+          "property": "connectionString"
+        }
+      },
+      "healthcheckPath": "/docs"
+    },
+    {
+      "name": "web",
+      "source": {
+        "type": "path",
+        "path": "."
+      },
+      "dockerfilePath": "deployment/Dockerfile.frontend",
+      "env": {
+        "NEXT_PUBLIC_API": {
+          "type": "service_url",
+          "serviceName": "api"
+        }
+      }
+    }
+  ]
+}

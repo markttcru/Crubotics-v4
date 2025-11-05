@@ -1,0 +1,19 @@
+# Frontend (Next.js) – build then start
+FROM node:20-alpine
+
+ENV NODE_ENV=production
+WORKDIR /usr/src/app
+
+# Install deps
+COPY frontend/package.json ./package.json
+RUN npm install
+
+# Copy source
+COPY frontend ./
+
+# Build Next.js app
+RUN npm run build
+
+EXPOSE 3000
+
+CMD ["npm", "start", "-p", "3000"]

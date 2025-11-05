@@ -1,0 +1,33 @@
+version: '3.8'
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.backend
+    env_file:
+      - deployment/.env.example
+    ports:
+      - "8000:8000"
+  web:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.frontend
+    environment:
+      - NEXT_PUBLIC_API=http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-crubotics}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crubotics}
+      POSTGRES_DB: ${POSTGRES_DB:-crubotics}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+volumes:
+  db_data:
